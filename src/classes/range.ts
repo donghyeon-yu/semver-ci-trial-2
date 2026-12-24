@@ -49,7 +49,7 @@ export class Range {
 
     this.set = this.raw
       .split("||")
-      .map((r) => this.parseRange(r.trim()))
+      .flatMap((r) => this.parsePart(r.trim()))
       .filter((c) => c.length);
 
     if (!this.set.length) {
@@ -101,9 +101,28 @@ export class Range {
     return this.range;
   }
 
-  parseRange(range: string) {
-    range = this.options.includeBuild ? range.replace(BUILDOFPARTIALRE, "$1") : range.replace(BUILDSTRIPRE, "");
+  parsePart(part: string) {
+    part = this.options.includeBuild ? part.replace(BUILDOFPARTIALRE, "$1") : part.replace(BUILDSTRIPRE, "");
 
+    const exclusion = this.options.loose ? re[t.EXCLUSIONLOOSE] : re[t.EXCLUSION];
+    const exclusions = part.match(exclusion);
+    if (!exclusions) {
+      return [this.parseRange(part)];
+    }
+
+    let sets = [this.parseRange(part.replace(exclusion, "").trim())];
+    for (const text of exclusions) {
+      const version = text.replace(EXCLUSION_PREFIX, "");
+      const below = this.parseRange(`<${version}`);
+      const above = this.parseRange(`>${version}`);
+      sets = sets
+        .flatMap((set) => [narrowSet([...set, ...below]), narrowSet([...set, ...above])])
+        .filter((set) => set !== null);
+    }
+    return sets.length ? sets : [[new Comparator("<0.0.0-0", this.options)]];
+  }
+
+  parseRange(range: string) {
     const memoOpts =
       (this.options.includePrerelease ? FLAG_INCLUDE_PRERELEASE : 0) |
       (this.options.loose ? FLAG_LOOSE : 0) |
@@ -203,13 +222,49 @@ const cache = new LRUCache<string, Comparator[]>();
 const BUILDSTRIPRE = new RegExp(src[t.BUILD], "g");
 
 const BUILDOFPARTIALRE = new RegExp(
-  `((?:^|\\s)[<>=~^v]*(?:${src[t.XRANGEIDENTIFIERLOOSE]})(?:\\.(?:${src[t.XRANGEIDENTIFIERLOOSE]}))?|\\*)${src[t.BUILD]}(?=\\s|$)`,
+  `((?:^|\\s)[!<>=~^v]*(?:${src[t.XRANGEIDENTIFIERLOOSE]})(?:\\.(?:${src[t.XRANGEIDENTIFIERLOOSE]}))?|\\*)${src[t.BUILD]}(?=\\s|$)`,
   "g"
 );
+
+const EXCLUSION_PREFIX = /^\s?!=[v=\s]*/;
 
 const isNullSet = (c: Comparator) => c.value === "<0.0.0-0";
 
 const isAny = (c: Comparator) => c.value === "";
+
+const narrowSet = (comparators: Comparator[]) => {
+  const exact = comparators.find((c) => c.operator === "" && !isAny(c));
+  if (exact) {
+    return comparators.every((c) => c.test(exact.semver)) ? [exact] : null;
+  }
+
+  const lower = tightestBound(comparators, ">");
+  const upper = tightestBound(comparators, "<");
+  if (lower && upper && !boundsMeet(lower, upper)) {
+    return null;
+  }
+
+  const bounds = [lower, upper].filter((c) => c !== undefined);
+  return bounds.length ? bounds : comparators;
+};
+
+const tightestBound = (comparators: Comparator[], direction: "<" | ">") =>
+  comparators
+    .filter((c) => c.operator.startsWith(direction))
+    .reduce<Comparator | undefined>((tightest, c) => (!tightest || isTighter(c, tightest) ? c : tightest), undefined);
+
+const isTighter = (a: Comparator, b: Comparator) => {
+  const order = a.semver.compare(b.semver);
+  if (order === 0) {
+    return !a.operator.endsWith("=") && b.operator.endsWith("=");
+  }
+  return a.operator.startsWith(">") ? order > 0 : order < 0;
+};
+
+const boundsMeet = (lower: Comparator, upper: Comparator) => {
+  const order = lower.semver.compare(upper.semver);
+  return order < 0 || (order === 0 && lower.operator === ">=" && upper.operator === "<=");
+};
 
 const isSatisfiable = (comparators: Comparator[], options?: OptionsOrLoose) => {
   let result = true;

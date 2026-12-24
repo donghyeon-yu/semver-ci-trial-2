@@ -8,7 +8,7 @@
 
 ### Requirement: The constants of the package are named
 
-`semver/internal/constants` exports `SEMVER_SPEC_VERSION`, the text `"2.0.0"`; `RELEASE_TYPES`, the array `["major", "premajor", "minor", "preminor", "patch", "prepatch", "prerelease"]`; `MAX_LENGTH`, `256`, the most characters of a version text; `MAX_SAFE_INTEGER`, the value of `Number.MAX_SAFE_INTEGER`; `MAX_SAFE_COMPONENT_LENGTH`, `16`, the most digits of a number that `coerce` reads; `MAX_SAFE_BUILD_LENGTH`, `250`, which is `MAX_LENGTH` less 6; and `WHITESPACE_CHARACTERS`, an array of each character from U+0000 to U+FFFF that the class `\s` of a regular expression matches, each a text of one character, in the order of their codes.
+`semver/internal/constants` exports `SEMVER_SPEC_VERSION`, the text `"2.0.0"`; `RELEASE_TYPES`, the array `["major", "premajor", "minor", "preminor", "patch", "prepatch", "prerelease"]`; `RANGE_OPERATORS`, the array `["=", "!=", "<", "<=", ">", ">=", "~", "^"]` of the operators that a version in a range may have, which the package exports from its root as it does the two before it; `MAX_LENGTH`, `256`, the most characters of a version text; `MAX_SAFE_INTEGER`, the value of `Number.MAX_SAFE_INTEGER`; `MAX_SAFE_COMPONENT_LENGTH`, `16`, the most digits of a number that `coerce` reads; `MAX_SAFE_BUILD_LENGTH`, `250`, which is `MAX_LENGTH` less 6; and `WHITESPACE_CHARACTERS`, an array of each character from U+0000 to U+FFFF that the class `\s` of a regular expression matches, each a text of one character, in the order of their codes.
 
 #### Scenario: The spec version, the release types and the limits are named
 
@@ -19,6 +19,11 @@
 
 - **WHEN** `WHITESPACE_CHARACTERS.length`, `WHITESPACE_CHARACTERS.slice(0, 6)` and `WHITESPACE_CHARACTERS.slice(-4)` are evaluated in this order
 - **THEN** they give `25`, `["\t", "\n", "\u000b", "\f", "\r", " "]` and `["\u202f", "\u205f", "\u3000", "\ufeff"]`
+
+#### Scenario: The operators of a range are named
+
+- **WHEN** `RANGE_OPERATORS` and `new Set(RANGE_OPERATORS).size` are evaluated in this order
+- **THEN** they give `["=", "!=", "<", "<=", ">", ">=", "~", "^"]` and `8`
 
 ### Requirement: Identifiers are compared
 
@@ -50,12 +55,12 @@
 
 ### Requirement: The regular expressions of versions and ranges are named
 
-`semver/internal/re` exports `t`, an object that maps each of the names NUMERICIDENTIFIER, NUMERICIDENTIFIERLOOSE, NONNUMERICIDENTIFIER, MAINVERSION, MAINVERSIONLOOSE, PRERELEASEIDENTIFIER, PRERELEASEIDENTIFIERLOOSE, PRERELEASE, PRERELEASELOOSE, BUILDIDENTIFIER, BUILD, FULLPLAIN, FULL, LOOSEPLAIN, LOOSE, GTLT, XRANGEIDENTIFIERLOOSE, XRANGEIDENTIFIER, XRANGEPLAIN, XRANGEPLAINLOOSE, XRANGE, XRANGELOOSE, COERCEPLAIN, COERCE, COERCEFULL, COERCERTL, COERCERTLFULL, LONETILDE, TILDETRIM, TILDE, TILDELOOSE, LONECARET, CARETTRIM, CARET, CARETLOOSE, COMPARATORLOOSE, COMPARATOR, COMPARATORTRIM, HYPHENRANGE, HYPHENRANGELOOSE, STAR, GTE0, GTE0PRE, PRERELEASEWILDCARD and PRERELEASEWILDCARDLOOSE, in this order, to the numbers from `0` to `44`; `re`, an array that holds a regular expression at each of those numbers; and `src`, an array that holds at each number the source text of the regular expression of `re` there. The expressions of COERCERTL, COERCERTLFULL, TILDETRIM, CARETTRIM and COMPARATORTRIM have the flag `g`, and the others no flag. `re[t.FULL]` matches a whole text in the form of a version that `SemVer` reads in strict mode, and `re[t.LOOSE]` one in loose mode, the limits of length and size aside; groups 1 to 5 of either capture the major, minor and patch numbers, the prerelease and the build metadata. `re[t.PRERELEASEWILDCARD]` matches a whole comparator whose prerelease ends with a wildcard in strict mode, and `re[t.PRERELEASEWILDCARDLOOSE]` one in loose mode; group 1 of either captures the operator, group 2 the three numbers joined by `.`, and group 6 the identifiers before the `*`, each with the `.` after it.
+`semver/internal/re` exports `t`, an object that maps each of the names NUMERICIDENTIFIER, NUMERICIDENTIFIERLOOSE, NONNUMERICIDENTIFIER, MAINVERSION, MAINVERSIONLOOSE, PRERELEASEIDENTIFIER, PRERELEASEIDENTIFIERLOOSE, PRERELEASE, PRERELEASELOOSE, BUILDIDENTIFIER, BUILD, FULLPLAIN, FULL, LOOSEPLAIN, LOOSE, GTLT, XRANGEIDENTIFIERLOOSE, XRANGEIDENTIFIER, XRANGEPLAIN, XRANGEPLAINLOOSE, XRANGE, XRANGELOOSE, COERCEPLAIN, COERCE, COERCEFULL, COERCERTL, COERCERTLFULL, LONETILDE, TILDETRIM, TILDE, TILDELOOSE, LONECARET, CARETTRIM, CARET, CARETLOOSE, COMPARATORLOOSE, COMPARATOR, COMPARATORTRIM, HYPHENRANGE, HYPHENRANGELOOSE, STAR, GTE0, GTE0PRE, PRERELEASEWILDCARD, PRERELEASEWILDCARDLOOSE, EXCLUSION and EXCLUSIONLOOSE, in this order, to the numbers from `0` to `46`; `re`, an array that holds a regular expression at each of those numbers; and `src`, an array that holds at each number the source text of the regular expression of `re` there. The expressions of COERCERTL, COERCERTLFULL, TILDETRIM, CARETTRIM, COMPARATORTRIM, EXCLUSION and EXCLUSIONLOOSE have the flag `g`, and the others no flag. `re[t.FULL]` matches a whole text in the form of a version that `SemVer` reads in strict mode, and `re[t.LOOSE]` one in loose mode, the limits of length and size aside; groups 1 to 5 of either capture the major, minor and patch numbers, the prerelease and the build metadata. `re[t.PRERELEASEWILDCARD]` matches a whole comparator whose prerelease ends with a wildcard in strict mode, and `re[t.PRERELEASEWILDCARDLOOSE]` one in loose mode; group 1 of either captures the operator, group 2 the three numbers joined by `.`, and group 6 the identifiers before the `*`, each with the `.` after it. `re[t.EXCLUSION]` matches each `!=` with the partial version after it in a part of a range in strict mode, and `re[t.EXCLUSIONLOOSE]` in loose mode, each with the whitespace character before it; groups 1 to 5 of either capture the parts of the partial version, its prerelease and its build metadata.
 
 #### Scenario: Tokens number the regular expressions
 
 - **WHEN** `t` and `[re.length, src.length]` are evaluated in this order
-- **THEN** they give `{ NUMERICIDENTIFIER: 0, NUMERICIDENTIFIERLOOSE: 1, NONNUMERICIDENTIFIER: 2, MAINVERSION: 3, MAINVERSIONLOOSE: 4, PRERELEASEIDENTIFIER: 5, PRERELEASEIDENTIFIERLOOSE: 6, PRERELEASE: 7, PRERELEASELOOSE: 8, BUILDIDENTIFIER: 9, BUILD: 10, FULLPLAIN: 11, FULL: 12, LOOSEPLAIN: 13, LOOSE: 14, GTLT: 15, XRANGEIDENTIFIERLOOSE: 16, XRANGEIDENTIFIER: 17, XRANGEPLAIN: 18, XRANGEPLAINLOOSE: 19, XRANGE: 20, XRANGELOOSE: 21, COERCEPLAIN: 22, COERCE: 23, COERCEFULL: 24, COERCERTL: 25, COERCERTLFULL: 26, LONETILDE: 27, TILDETRIM: 28, TILDE: 29, TILDELOOSE: 30, LONECARET: 31, CARETTRIM: 32, CARET: 33, CARETLOOSE: 34, COMPARATORLOOSE: 35, COMPARATOR: 36, COMPARATORTRIM: 37, HYPHENRANGE: 38, HYPHENRANGELOOSE: 39, STAR: 40, GTE0: 41, GTE0PRE: 42, PRERELEASEWILDCARD: 43, PRERELEASEWILDCARDLOOSE: 44 }` and `[45, 45]`
+- **THEN** they give `{ NUMERICIDENTIFIER: 0, NUMERICIDENTIFIERLOOSE: 1, NONNUMERICIDENTIFIER: 2, MAINVERSION: 3, MAINVERSIONLOOSE: 4, PRERELEASEIDENTIFIER: 5, PRERELEASEIDENTIFIERLOOSE: 6, PRERELEASE: 7, PRERELEASELOOSE: 8, BUILDIDENTIFIER: 9, BUILD: 10, FULLPLAIN: 11, FULL: 12, LOOSEPLAIN: 13, LOOSE: 14, GTLT: 15, XRANGEIDENTIFIERLOOSE: 16, XRANGEIDENTIFIER: 17, XRANGEPLAIN: 18, XRANGEPLAINLOOSE: 19, XRANGE: 20, XRANGELOOSE: 21, COERCEPLAIN: 22, COERCE: 23, COERCEFULL: 24, COERCERTL: 25, COERCERTLFULL: 26, LONETILDE: 27, TILDETRIM: 28, TILDE: 29, TILDELOOSE: 30, LONECARET: 31, CARETTRIM: 32, CARET: 33, CARETLOOSE: 34, COMPARATORLOOSE: 35, COMPARATOR: 36, COMPARATORTRIM: 37, HYPHENRANGE: 38, HYPHENRANGELOOSE: 39, STAR: 40, GTE0: 41, GTE0PRE: 42, PRERELEASEWILDCARD: 43, PRERELEASEWILDCARDLOOSE: 44, EXCLUSION: 45, EXCLUSIONLOOSE: 46 }` and `[47, 47]`
 
 #### Scenario: A version is matched and its parts captured
 
@@ -66,6 +71,11 @@
 
 - **WHEN** after `const m = re[t.PRERELEASEWILDCARD].exec(">=v1.2.3-beta.1.*");`, `[m[1], m[2], m[6]]`, `re[t.PRERELEASEWILDCARD].exec("1.2.3-*")[6]`, `re[t.PRERELEASEWILDCARD].test("01.2.3-*")` and `re[t.PRERELEASEWILDCARDLOOSE].test("01.2.3-*")` are evaluated in this order
 - **THEN** they give `[">=", "1.2.3", "beta.1."]`, `""`, `false` and `true`
+
+#### Scenario: The exclusions of a part of a range are matched
+
+- **WHEN** `"^1.0.0 !=1.2.3 != 1.4.x".match(re[t.EXCLUSION])`, `[..."!=1.2.3-rc+b".matchAll(re[t.EXCLUSION])][0].slice(1)`, `"!=01.2.3".match(re[t.EXCLUSION])` and `"!=01.2.3".match(re[t.EXCLUSIONLOOSE])` are evaluated in this order
+- **THEN** they give `[" !=1.2.3", " != 1.4.x"]`, `["1", "2", "3", "rc", "b"]`, `null` and `["!=01.2.3"]`
 
 ### Requirement: A cache keeps the entries used last
 
@@ -200,7 +210,7 @@ With the flag `loose`, `new SemVer` also reads a text that starts with any numbe
 
 ### Requirement: A prerelease is incremented
 
-With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises the version as `major`, `minor` and `patch` raise a version without a prerelease, and then increments as `pre` does. With `prerelease`, it raises the patch number as `patch` does when there is no prerelease, and then increments as `pre` does. With `pre`, where the base is `1` when `Number(identifierBase)` is neither `0` nor `NaN` and `0` otherwise: a version without a prerelease gets the prerelease `[base]`; otherwise the last identifier that is a number goes up by one, and when there is none, the base is added at the end. Then, when the identifier is given and not empty, the prerelease becomes `[identifier, base]`, or `[identifier]` when `identifierBase` is `false`, unless the prerelease starts with the identifiers of `identifier`, split at `.` and each equal by `compareIdentifiers`, and `Number` of the identifier after them is not `NaN`. Before it changes anything, `inc` with a release type that starts with `pre` throws an `Error` with the message `invalid increment argument: identifier is empty` when the identifier is empty and `identifierBase` is `false`, and `invalid identifier: <identifier>` when the identifier is not empty and `-` followed by it is not a prerelease as the version reads one in its mode. With `pre` and `identifierBase` `false`, a version whose prerelease has no number and is written as the identifier throws `invalid increment argument: identifier already exists`. `incrementPrerelease(version, identifier, identifierBase)` of `semver/internal/increment-prerelease` makes the change of `pre` to the prerelease of a `SemVer`, and throws when the identifier already exists as `pre` does; it does not check the identifier otherwise, leaves the numbers, `version`, `raw` and `build` as they are, and returns nothing. `inc` calls it for each release type of this requirement.
+With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises the version as `major`, `minor` and `patch` raise a version without a prerelease, and then increments as `pre` does. With `prerelease`, it raises the patch number as `patch` does when there is no prerelease, and then increments as `pre` does. With `pre`, where the base is the number that `identifierBase` gives, a number or a text of digits, and `0` when it is `undefined` or `false`: a version without a prerelease gets the prerelease `[base]`; otherwise the last identifier that is a number goes up by one, or to the base when that is higher, and when there is none, the base is added at the end. Then, when the identifier is given and not empty, the prerelease becomes `[identifier, base]`, or `[identifier]` when `identifierBase` is `false`, unless the prerelease starts with the identifiers of `identifier`, split at `.` and each equal by `compareIdentifiers`, and `Number` of the identifier after them is not `NaN`. Before it changes anything, `inc` with a release type that starts with `pre` throws an `Error` with the message `invalid increment argument: identifier is empty` when the identifier is empty and `identifierBase` is `false`, `invalid identifier: <identifier>` when the identifier is not empty and `-` followed by it is not a prerelease as the version reads one in its mode, and `invalid identifier base: <identifierBase>` when `identifierBase` is neither `undefined` nor `false` and is not a whole number, `0` or more and less than `MAX_SAFE_INTEGER`, written in digits only. With `pre` and `identifierBase` `false`, a version whose prerelease has no number and is written as the identifier throws `invalid increment argument: identifier already exists`. `incrementPrerelease(version, identifier, identifierBase)` of `semver/internal/increment-prerelease` makes the change of `pre` to the prerelease of a `SemVer`, and throws when the identifier already exists as `pre` does; it does not check the identifier otherwise, nor the base, leaves the numbers, `version`, `raw` and `build` as they are, and returns nothing. `inc` calls it for each release type of this requirement.
 
 #### Scenario: A prerelease is added or raised
 
@@ -216,6 +226,21 @@ With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises
 
 - **WHEN** after `const v = new SemVer("1.0.0");`, `v.inc("prerelease", "hot/mess")`, `v.version`, `new SemVer("1.2.3").inc("prerelease", "", false)` and `new SemVer("1.2.3-dev").inc("prerelease", "dev", false)` are evaluated in this order
 - **THEN** they give a thrown `Error` with the message `"invalid identifier: hot/mess"`, `"1.0.0"`, a thrown `Error` with the message `"invalid increment argument: identifier is empty"` and a thrown `Error` with the message `"invalid increment argument: identifier already exists"`
+
+#### Scenario: A prerelease starts at its base
+
+- **WHEN** `new SemVer("1.2.3").inc("prerelease", "beta", 42).version`, `new SemVer("1.2.3").inc("premajor", undefined, "7").version`, `new SemVer("1.2.4-alpha.3").inc("prerelease", "beta", "42").version` and `new SemVer("1.2.4-beta").inc("prerelease", undefined, 42).version` are evaluated in this order
+- **THEN** they give `"1.2.4-beta.42"`, `"2.0.0-7"`, `"1.2.4-beta.42"` and `"1.2.4-beta.42"`
+
+#### Scenario: A number of a prerelease goes up to its base at least
+
+- **WHEN** `new SemVer("1.2.4-beta.3").inc("prerelease", "beta", 42).version`, `new SemVer("1.2.4-beta.41").inc("prerelease", "beta", 42).version`, `new SemVer("1.2.4-beta.50").inc("prerelease", "beta", 42).version` and `new SemVer("1.2.4-3.rc").inc("pre", undefined, "10").version` are evaluated in this order
+- **THEN** they give `"1.2.4-beta.42"`, `"1.2.4-beta.42"`, `"1.2.4-beta.51"` and `"1.2.4-10.rc"`
+
+#### Scenario: A base that is not a whole number throws and changes nothing
+
+- **WHEN** after `const v = new SemVer("1.0.0");`, `v.inc("premajor", "beta", -1)`, `v.inc("prerelease", "beta", 1.5)`, `v.inc("prerelease", "beta", "one")`, `v.inc("prerelease", "beta", 9007199254740991)`, `v.version` and `v.inc("minor", "beta", "one").version` are evaluated in this order
+- **THEN** they give a thrown `Error` with the message `"invalid identifier base: -1"`, a thrown `Error` with the message `"invalid identifier base: 1.5"`, a thrown `Error` with the message `"invalid identifier base: one"`, a thrown `Error` with the message `"invalid identifier base: 9007199254740991"`, `"1.0.0"` and `"1.1.0"`
 
 #### Scenario: A function of its own raises the prerelease of a version
 
@@ -372,6 +397,11 @@ With `premajor`, `preminor` and `prepatch`, `inc` removes the prerelease, raises
 - **WHEN** after `const v = new SemVer("1.2.3");`, `inc("bad", "patch")`, `inc("1.2.3", "fake")`, `inc(v, "major")` and `v.version` are evaluated in this order
 - **THEN** they give `null`, `null`, `"2.0.0"` and `"1.2.3"`
 
+#### Scenario: A text is incremented from a base
+
+- **WHEN** `inc("2.0.0-beta.1", "prerelease", "beta", "42")`, `inc("1.2.3", "preminor", {}, "rc", 3)`, `inc("2.0.0-beta.42", "prerelease", "beta", "42")` and `inc("2.0.0-beta.1", "prerelease", "beta", "forty")` are evaluated in this order
+- **THEN** they give `"2.0.0-beta.42"`, `"1.3.0-rc.3"`, `"2.0.0-beta.43"` and `null`
+
 ### Requirement: A version is coerced from a text
 
 `coerce(version, options)` of `semver/functions/coerce` returns a `SemVer` given as `version` as it is, reads a number as its decimal text, and returns `null` for any other value that is not a text. Its options are `options` itself, or `{}` when that is falsy. In the text it looks for a run of one to 16 digits that has no digit before it, followed by up to two more runs of one to 16 digits, each after a `.`, where the last run has no digit after it. The runs are the major, minor and patch numbers, and a missing one is `0`. It takes the first place in the text where that is found, and returns `parse` of the version they make with the options, which is `null` for a number greater than `MAX_SAFE_INTEGER`; when nothing is found it returns `null`.
@@ -444,7 +474,7 @@ With `rtl`, `coerce` searches the text again and again for the first place where
 
 ### Requirement: A range is read from sets of comparators
 
-`new Range(range, options)` of `semver/classes/range`, with its options read as options, reads a text into `set`, an array of sets, each an array of `Comparator`s. `raw` is the text trimmed, with each run of whitespace made one space. It is split at each `||`; each part is trimmed and read into a set as the requirements below say, and a set left empty is dropped; when no set is left, it throws a `TypeError` with the message `Invalid SemVer Range: <raw>`. The part, once the requirements below have rewritten it as a whole, is split at each space into texts; each text is rewritten as the requirements below say; the texts are joined again with one space and split at each run of whitespace, so that a text rewritten to nothing stays, as an empty text, only at the start or the end of the part. Each text is then read as `new Comparator(text, options)`, which throws in strict mode for a text that is not a comparator; in loose mode such a text is left out. The comparators read are the set. `options`, `loose` and `includePrerelease` are as for `SemVer`. `range`, `format()` and `toString()` give the sets joined by `||`, each the `value`s of its comparators joined by a space; the text is written on first use and kept in `formatted`, which is `undefined` until then.
+`new Range(range, options)` of `semver/classes/range`, with its options read as options, reads a text into `set`, an array of sets, each an array of `Comparator`s. `raw` is the text trimmed, with each run of whitespace made one space. It is split at each `||`; each part is trimmed and read into a set as the requirements below say, or into sets when it leaves versions out with `!=`, and a set left empty is dropped; when no set is left, it throws a `TypeError` with the message `Invalid SemVer Range: <raw>`. The part, once the requirements below have rewritten it as a whole, is split at each space into texts; each text is rewritten as the requirements below say; the texts are joined again with one space and split at each run of whitespace, so that a text rewritten to nothing stays, as an empty text, only at the start or the end of the part. Each text is then read as `new Comparator(text, options)`, which throws in strict mode for a text that is not a comparator; in loose mode such a text is left out. The comparators read are the set. `options`, `loose` and `includePrerelease` are as for `SemVer`. `range`, `format()` and `toString()` give the sets joined by `||`, each the `value`s of its comparators joined by a space; the text is written on first use and kept in `formatted`, which is `undefined` until then.
 
 #### Scenario: Sets are joined by bars and comparators by spaces
 
@@ -562,6 +592,80 @@ In a set, a comparator `>=0.0.0`, or `>=0.0.0-0` with `includePrerelease`, is an
 
 - **WHEN** after `const options = { includeBuild: true }; const r = new Range("1.2.3+7", options);`, `new Range("1.2.3+7").set[0] === r.set[0]`, `new Range(r, options) === r`, `new Range(new Range("1.2.3+7"), options).range` and `new Range(r).range` are evaluated in this order
 - **THEN** they give `false`, `true`, `"1.2.3+7"` and `"1.2.3"`
+
+### Requirement: A version is left out of a range
+
+In a part of a range, `!=` followed by a partial version, as an x-range has it, leaves that version, or each version of a partial one, out of the part. It stands at the start of the part or after a whitespace character, and ends at the next one or at the end of the part. Each such text is taken out of the part, and the rest is read into a set as the requirements above say, a rest of nothing as any version. Then, for each of them in the order in which they are written, each set of the part becomes two in its place: the first has the comparators that `<` with the partial version is read into beside its own, and the second those of `>`. Of the comparators of such a set, one without an operator stays alone when there is one; otherwise its lower bound stays, the comparator `>` or `>=` with the highest version, and after it its upper bound, the comparator `<` or `<=` with the lowest version, a `>` or `<` before a `>=` or `<=` with the same version. A set that no version meets is dropped: one whose comparator without an operator does not have a version that all its comparators test true, and one whose lower bound is above its upper bound or has the same version, unless they are `>=` and `<=`. When no set is left, the part is `<0.0.0-0`. So `^1.0.0 !=1.2.3` is `>=1.0.0 <1.2.3||>1.2.3 <2.0.0-0`. A prerelease that is left out is named by the bounds beside it, as any comparator names a prerelease. Any other text that starts with `!=` is not a comparator, and `new Comparator` reads none that does. The sets of a part with `!=` are not kept in the cache.
+
+#### Scenario: A version between two bounds is left out
+
+- **WHEN** after `const r = new Range("^1.0.0 !=1.2.3");`, `r.range`, `r.test("1.2.3")`, `r.test("1.2.2")`, `r.test("1.2.4")` and `r.test("2.0.0")` are evaluated in this order
+- **THEN** they give `">=1.0.0 <1.2.3||>1.2.3 <2.0.0-0"`, `false`, `true`, `true` and `false`
+
+#### Scenario: An exclusion alone admits every other version
+
+- **WHEN** `new Range("!=1.2.3").range`, `new Range("* !=1.2.3").range`, `satisfies("0.0.1", "!=1.2.3")` and `satisfies("1.2.3", "!=1.2.3")` are evaluated in this order
+- **THEN** they give `"<1.2.3||>1.2.3"`, `"<1.2.3||>1.2.3"`, `true` and `false`
+
+#### Scenario: Several versions are left out of one part
+
+- **WHEN** `new Range(">=1.0.0 !=1.4.0 !=1.2.3").range`, `new Range("!=1.4.0 >=1.0.0 !=1.2.3 <2.0.0").range` and `new Range(">=1.0.0 !=1.2.3 !=1.2.3").range` are evaluated in this order
+- **THEN** they give `">=1.0.0 <1.2.3||>1.2.3 <1.4.0||>1.4.0"`, `">=1.0.0 <1.2.3||>1.2.3 <1.4.0||>1.4.0 <2.0.0"` and `">=1.0.0 <1.2.3||>1.2.3"`
+
+#### Scenario: A partial version leaves out each of its versions
+
+- **WHEN** `new Range("^1.0.0 !=1.2.x").range`, `new Range("!=1").range`, `new Range("^1.0.0 !=1.2 !=1.2.3").range` and `satisfies("1.2.9", "^1.0.0 !=1.2")` are evaluated in this order
+- **THEN** they give `">=1.0.0 <1.2.0-0||>=1.3.0 <2.0.0-0"`, `"<1.0.0-0||>=2.0.0"`, `">=1.0.0 <1.2.0-0||>=1.3.0 <2.0.0-0"` and `false`
+
+#### Scenario: A version that a part does not admit changes nothing in it
+
+- **WHEN** `new Range("^1.0.0 !=3.0.0").range`, `new Range("1.5.0 !=1.2.3").range` and `new Range("<1.0.0 !=1.0.0").range` are evaluated in this order
+- **THEN** they give `">=1.0.0 <2.0.0-0"`, `"1.5.0"` and `"<1.0.0"`
+
+#### Scenario: A version left out at a bound takes the bound with it
+
+- **WHEN** `new Range(">=1.0.0 !=1.0.0").range`, `new Range("<=2.0.0 !=2.0.0").range` and `new Range("1.2.x !=1.2.0").range` are evaluated in this order
+- **THEN** they give `">1.0.0"`, `"<2.0.0"` and `">1.2.0 <1.3.0-0"`
+
+#### Scenario: A part with every version left out admits nothing
+
+- **WHEN** `new Range("1.2.3 !=1.2.3").range`, `new Range("^1.0.0 !=1").range`, `new Range("!=*").range` and `new Range("1.2.3 !=1.2.3 || 2.0.0").range` are evaluated in this order
+- **THEN** they give `"<0.0.0-0"`, `"<0.0.0-0"`, `"<0.0.0-0"` and `"2.0.0"`
+
+#### Scenario: A version left out of one part stays in another
+
+- **WHEN** after `const r = new Range("^1.0.0 !=1.2.3 || 1.2.3");`, `r.range`, `r.test("1.2.3")` and `r.set.length` are evaluated in this order
+- **THEN** they give `">=1.0.0 <1.2.3||>1.2.3 <2.0.0-0||1.2.3"`, `true` and `3`
+
+#### Scenario: An exclusion stands beside a hyphen range
+
+- **WHEN** `new Range("1.0.0 - 2.0.0 !=1.5.0").range` and `new Range("!=1.5.0 1.0.0 - 2.0.0").range` are evaluated in this order
+- **THEN** they give `">=1.0.0 <1.5.0||>1.5.0 <=2.0.0"` and `">=1.0.0 <1.5.0||>1.5.0 <=2.0.0"`
+
+#### Scenario: Whitespace, a prefix and build metadata after an exclusion are left out
+
+- **WHEN** `new Range("^1.0.0 != 1.2.3").range`, `new Range("^1.0.0 !=v1.2.3+build").range` and `new Range("^1.0.0 !=01.2.3", true).range` are evaluated in this order
+- **THEN** they give `">=1.0.0 <1.2.3||>1.2.3 <2.0.0-0"`, `">=1.0.0 <1.2.3||>1.2.3 <2.0.0-0"` and `">=1.0.0 <1.2.3||>1.2.3 <2.0.0-0"`
+
+#### Scenario: A prerelease is left out
+
+- **WHEN** after `const r = new Range(">=2.0.0-beta.1 !=2.0.0-beta.3");`, `r.range`, `r.test("2.0.0-beta.3")`, `r.test("2.0.0-beta.4")` and `new Range(">=1.0.0 !=1.2.3-beta").test("1.2.3-rc")` are evaluated in this order
+- **THEN** they give `">=2.0.0-beta.1 <2.0.0-beta.3||>2.0.0-beta.3"`, `false`, `true` and `true`
+
+#### Scenario: A version is left out where every prerelease is admitted
+
+- **WHEN** after `const options = { includePrerelease: true };`, `new Range("!=1.2.3", options).range`, `new Range("!=1.2.x", options).range` and `new Range("!=1.2.x", options).test("1.2.0-rc.1")` are evaluated in this order
+- **THEN** they give `"<1.2.3||>1.2.3"`, `"<1.2.0-0||>=1.3.0-0"` and `false`
+
+#### Scenario: Another text after an exclusion operator is not read
+
+- **WHEN** `new Range("!=blerg")`, `new Range("!=^1.2.3")`, `new Comparator("!=1.2.3")` and `new Range("^1.0.0 !=blerg", true).range` are evaluated in this order
+- **THEN** they give a thrown `TypeError` with the message `"Invalid comparator: !=blerg"`, a thrown `TypeError` with the message `"Invalid comparator: !=^1.2.3"`, a thrown `TypeError` with the message `"Invalid comparator: !=1.2.3"` and `">=1.0.0 <2.0.0-0"`
+
+#### Scenario: The functions on ranges follow an exclusion
+
+- **WHEN** after `const range = "^1.0.0 !=1.2.3";`, `maxSatisfying(["1.2.2", "1.2.3"], range)`, `minVersion(">=1.2.3 !=1.2.3").version`, `[gtr("1.2.3", range), ltr("1.2.3", range)]`, `[subset(range, "^1.0.0"), subset("^1.0.0", range)]` and `intersects("1.2.3", range)` are evaluated in this order
+- **THEN** they give `"1.2.2"`, `"1.2.4"`, `[false, false]`, `[true, false]` and `false`
 
 ### Requirement: Two comparators intersect
 
@@ -861,6 +965,45 @@ A comparator of a range that is an optional operator — `<`, `>`, `<=`, `>=`, `
 
 - **WHEN** `newestInChannel(["v2.0.0-beta.4", "blerg"], "2.0.0-beta.3")`, `newestInChannel([new SemVer("2.0.0-beta.4")], "2.0.0-beta.3").raw` and `newestInChannel(["=2.0.0-beta.4"], "2.0.0-beta.3", { loose: true })` are evaluated in this order
 - **THEN** they give `"v2.0.0-beta.4"`, `"2.0.0-beta.4"` and `"=2.0.0-beta.4"`
+
+### Requirement: The next free version of a channel is named
+
+`nextInChannel(versions, version, options)` of `semver/functions/next-in-channel` returns the text of the next version that no one of `versions` takes in the channel of `version`: the three numbers of `version`, `-`, its channel, `.` and a number. The versions taken are those of `versions` that `parse` reads with the options, with the same three numbers and with the same text as their `channel`. The number of a version is the identifier after its channel, however large it is. The next number is one above the highest number of the versions taken, and at least the number of `version`, or `0` when `version` has none. It returns `null` when `channel` gives `null` for `version`. The package exports it from its root.
+
+#### Scenario: The next number follows the highest one that is taken
+
+- **WHEN** `nextInChannel(["2.0.0-beta.1", "2.0.0-beta.7", "2.0.0-beta.3"], "2.0.0-beta.1")`, `nextInChannel(["2.0.0-beta.9", "2.0.0-beta.10"], "2.0.0-beta.9")` and `nextInChannel(["2.0.0-beta.0"], "2.0.0-beta")` are evaluated in this order
+- **THEN** they give `"2.0.0-beta.8"`, `"2.0.0-beta.11"` and `"2.0.0-beta.1"`
+
+#### Scenario: A version that is not taken is the next itself
+
+- **WHEN** `nextInChannel([], "2.0.0-beta.3")`, `nextInChannel(["2.0.0-beta.1"], "2.0.0-beta.3")`, `nextInChannel([], "2.0.0-beta")` and `nextInChannel(["2.0.0-beta"], "2.0.0-beta")` are evaluated in this order
+- **THEN** they give `"2.0.0-beta.3"`, `"2.0.0-beta.3"`, `"2.0.0-beta.0"` and `"2.0.0-beta.0"`
+
+#### Scenario: Other channels and other releases take no number
+
+- **WHEN** after `const versions = ["2.0.0-rc.9", "2.0.1-beta.8", "2.1.0-beta.7", "2.0.0", "2.0.0-6", "2.0.0-BETA.5", "2.0.0-beta.next.4", "blerg"];`, `nextInChannel(versions, "2.0.0-beta.1")` and `nextInChannel(versions, "2.0.0-rc.0")` are evaluated in this order
+- **THEN** they give `"2.0.0-beta.1"` and `"2.0.0-rc.10"`
+
+#### Scenario: What stands after the number of a version is left out
+
+- **WHEN** `nextInChannel(["2.0.0-alpha.beta.2.hotfix"], "2.0.0-alpha.beta.0")` and `nextInChannel([new SemVer("2.0.0-beta.4.hotfix+build")], new SemVer("2.0.0-beta.4.1"))` are evaluated in this order
+- **THEN** they give `"2.0.0-alpha.beta.3"` and `"2.0.0-beta.5"`
+
+#### Scenario: A number larger than a safe integer goes up by one
+
+- **WHEN** `nextInChannel(["2.0.0-nightly.20261220093015123456"], "2.0.0-nightly.1")` and `nextInChannel(["2.0.0-nightly.9007199254740991"], "2.0.0-nightly")` are evaluated in this order
+- **THEN** they give `"2.0.0-nightly.20261220093015123457"` and `"2.0.0-nightly.9007199254740992"`
+
+#### Scenario: A version without a channel has no next version
+
+- **WHEN** `nextInChannel(["2.0.0-0"], "2.0.0")`, `nextInChannel(["2.0.0-0"], "2.0.0-0")`, `nextInChannel([], "blerg")` and `nextInChannel(["=2.0.0-beta.1"], "=2.0.0-beta.1", true)` are evaluated in this order
+- **THEN** they give `null`, `null`, `null` and `"2.0.0-beta.2"`
+
+#### Scenario: The next version is the newest of its channel
+
+- **WHEN** after `const versions = ["2.0.0-beta.3", "2.0.0-beta.7", "2.0.0-rc.1"]; const next = nextInChannel(versions, "2.0.0-beta.3");`, `next`, `satisfies(next, channelRange("2.0.0-beta.3"))` and `newestInChannel([...versions, next], "2.0.0-beta.3") === next` are evaluated in this order
+- **THEN** they give `"2.0.0-beta.8"`, `true` and `true`
 
 ### Requirement: Build metadata counts when it is asked for
 

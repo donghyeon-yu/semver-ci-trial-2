@@ -146,3 +146,13 @@ test("The bounds of a range next to a build are read with it", () => {
   assert.deepEqual(minVersion(">=1.4.0+7 >1.4.0+5 || >=1.4.0+9", options).version, "1.4.0+7");
   assert.deepEqual(minVersion(">1.4.0+7 <1.4.0+7.0", options), null);
 });
+
+test("A build is left out of a range by itself", () => {
+  const options = { includeBuild: true };
+  assert.deepEqual(new Range("^1.4.0 !=1.4.0+7", options).range, ">=1.4.0 <1.4.0+7||>1.4.0+7 <2.0.0-0");
+  assert.deepEqual(new Range("1.4.0+7 !=1.4.0", options).range, "1.4.0+7");
+  assert.deepEqual(new Range(">=1.4.0+7 !=1.4.0+7", options).range, ">1.4.0+7");
+  assert.deepEqual(new Range("^1.0.0 !=1.4+7 != 1.6.x+2", options).range, ">=1.0.0 <1.4.0-0||>=1.5.0 <1.6.0-0||>=1.7.0 <2.0.0-0");
+  assert.deepEqual(satisfies("1.4.0+8", "^1.4.0 !=1.4.0+7", options), true);
+  assert.deepEqual(satisfies("1.4.0+7", "^1.4.0 !=1.4.0+7", options), false);
+});
