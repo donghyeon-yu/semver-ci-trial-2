@@ -4,3 +4,4 @@
 - `parsePart` of `Range` replaces the commas first, before the build metadata, the exclusions and the hyphen range are read, so that each of these reads a part as if it had been written with spaces. `raw` is set before that and keeps the commas.
 - `excludeAffected` works on the parts of `raw`, split at `||`, and not on the sets, because a set does not hold the text of its author. Each part is tested alone with `satisfies`, so a part that is left out in loose mode admits nothing. The exclusions are written at the end of the part, before its whitespace.
 - The exclusions `!=` themselves are read by `Range`. This unit writes them and does not add how they are read.
+- Each version that `parse` reads is read again with the options, so that a `SemVer` that was made without `includeBuild` is written with its build metadata when the options have it.
