@@ -10,6 +10,9 @@ export type Identifier = string | number;
 
 export type IdentifierBase = string | number | false;
 
+const isIdentifierBase = (identifierBase: string | number) =>
+  /^[0-9]+$/.test(String(identifierBase)) && Number(identifierBase) < MAX_SAFE_INTEGER;
+
 export class SemVer {
   declare options: Options;
   declare loose: boolean;
@@ -206,6 +209,9 @@ export class SemVer {
         if (!match || match[1] !== identifier) {
           throw new Error(`invalid identifier: ${identifier}`);
         }
+      }
+      if (identifierBase !== undefined && identifierBase !== false && !isIdentifierBase(identifierBase)) {
+        throw new Error(`invalid identifier base: ${identifierBase}`);
       }
     }
 
