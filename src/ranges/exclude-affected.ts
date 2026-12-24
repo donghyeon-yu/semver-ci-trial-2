@@ -1,5 +1,5 @@
 import { Range } from "semver/classes/range";
-import type { SemVer } from "semver/classes/semver";
+import { SemVer } from "semver/classes/semver";
 import { compare } from "semver/functions/compare";
 import { parse } from "semver/functions/parse";
 import { satisfies } from "semver/functions/satisfies";
@@ -8,7 +8,9 @@ import type { OptionsOrLoose } from "semver/internal/parse-options";
 const affectedVersions = (versions: (SemVer | string)[], affected: Range, options?: OptionsOrLoose) => {
   const parsed = versions
     .map((version) => parse(version, options))
-    .filter((version) => version !== null && affected.test(version))
+    .filter((version) => version !== null)
+    .map((version) => new SemVer(version, options))
+    .filter((version) => affected.test(version))
     .sort((a, b) => compare(a, b, options))
     .map(({ version }) => version);
   return [...new Set(parsed)];

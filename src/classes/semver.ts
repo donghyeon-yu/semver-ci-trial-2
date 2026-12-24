@@ -1,5 +1,5 @@
 import { MAX_LENGTH, MAX_SAFE_INTEGER } from "semver/internal/constants";
-import { compareIdentifiers } from "semver/internal/identifiers";
+import { compareIdentifiers, foldCase } from "semver/internal/identifiers";
 import { incrementPrerelease } from "semver/internal/increment-prerelease";
 import { incrementRelease } from "semver/internal/increment-release";
 import { parseOptions } from "semver/internal/parse-options";
@@ -10,6 +10,8 @@ export type Identifier = string | number;
 
 export type IdentifierBase = string | number | false;
 
+const buildSuffix = (build: string[]) => (build.length ? `+${build.join(".")}` : "");
+
 const isIdentifierBase = (identifierBase: string | number) =>
   /^[0-9]+$/.test(String(identifierBase)) && Number(identifierBase) < MAX_SAFE_INTEGER;
 
@@ -17,6 +19,8 @@ export class SemVer {
   declare options: Options;
   declare loose: boolean;
   declare includePrerelease: boolean;
+  declare includeBuild: boolean;
+  declare ignoreCase: boolean;
   declare raw: string;
   declare major: number;
   declare minor: number;
@@ -31,11 +35,14 @@ export class SemVer {
     if (version instanceof SemVer) {
       if (
         version.loose === !!parsedOptions.loose &&
-        version.includePrerelease === !!parsedOptions.includePrerelease
+        version.includePrerelease === !!parsedOptions.includePrerelease &&
+        version.includeBuild === !!parsedOptions.includeBuild &&
+        version.ignoreCase === !!parsedOptions.ignoreCase
       ) {
         return version;
       } else {
-        version = version.version;
+        version =
+          parsedOptions.includeBuild && !version.includeBuild ? version.version + buildSuffix(version.build) : version.version;
       }
     } else if (typeof version !== "string") {
       throw new TypeError(`Invalid version. Must be a string. Got type "${typeof version}".`);
@@ -48,6 +55,8 @@ export class SemVer {
     this.options = parsedOptions;
     this.loose = !!parsedOptions.loose;
     this.includePrerelease = !!parsedOptions.includePrerelease;
+    this.includeBuild = !!parsedOptions.includeBuild;
+    this.ignoreCase = !!parsedOptions.ignoreCase;
 
     const m = version.trim().match(parsedOptions.loose ? re[t.LOOSE] : re[t.FULL]);
 
@@ -96,6 +105,9 @@ export class SemVer {
     if (this.prerelease.length) {
       this.version += `-${this.prerelease.join(".")}`;
     }
+    if (this.includeBuild) {
+      this.version += buildSuffix(this.build);
+    }
     return this.version;
   }
 
@@ -109,6 +121,10 @@ export class SemVer {
         return 0;
       }
       other = new SemVer(other, this.options);
+    }
+
+    if (this.includeBuild) {
+      return this.compareMain(other) || this.comparePre(other) || this.compareBuild(other);
     }
 
     if (other.version === this.version) {
@@ -158,8 +174,8 @@ export class SemVer {
     }
 
     for (let i = 0; ; i++) {
-      const a = this.prerelease[i];
-      const b = other.prerelease[i];
+      const a = foldCase(this.prerelease[i], this.ignoreCase);
+      const b = foldCase(other.prerelease[i], this.ignoreCase);
       if (a === undefined && b === undefined) {
         return 0;
       } else if (b === undefined) {
@@ -180,8 +196,8 @@ export class SemVer {
     }
 
     for (let i = 0; ; i++) {
-      const a = this.build[i];
-      const b = other.build[i];
+      const a = foldCase(this.build[i], this.ignoreCase);
+      const b = foldCase(other.build[i], this.ignoreCase);
       if (a === undefined && b === undefined) {
         return 0;
       } else if (b === undefined) {
@@ -240,10 +256,10 @@ export class SemVer {
       default:
         incrementRelease(this, release);
     }
-    this.raw = this.format();
-    if (this.build.length) {
-      this.raw += `+${this.build.join(".")}`;
+    if (this.includeBuild) {
+      this.build = [];
     }
+    this.raw = this.format() + buildSuffix(this.build);
     return this;
   }
 }
