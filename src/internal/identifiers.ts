@@ -28,4 +28,7 @@ export const compareIdentifiers = (a: string | number, b: string | number) => {
   return a < b ? -1 : 1;
 };
 
+export const foldCase = <Identifier extends string | number>(identifier: Identifier, ignoreCase: boolean) =>
+  ignoreCase && typeof identifier === "string" ? identifier.toLowerCase() : identifier;
+
 export const rcompareIdentifiers = (a: string | number, b: string | number) => compareIdentifiers(b, a);
