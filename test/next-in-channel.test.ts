@@ -49,3 +49,8 @@ test("The next version is the newest of its channel", () => {
   assert.deepEqual(satisfies(next, channelRange("2.0.0-beta.3")), true);
   assert.deepEqual(newestInChannel([...versions, next], "2.0.0-beta.3") === next, true);
 });
+
+test("A version of the channel in another case is taken when the case is ignored", () => {
+  assert.deepEqual(nextInChannel(["2.0.0-RC.4"], "2.0.0-rc.1", { ignoreCase: true }), "2.0.0-rc.5");
+  assert.deepEqual(nextInChannel(["2.0.0-RC.4"], "2.0.0-rc.1"), "2.0.0-rc.1");
+});
