@@ -14,3 +14,9 @@ test("A version is matched and its parts captured", () => {
   assert.deepEqual(src[t.FULL] === re[t.FULL].source, true);
   assert.deepEqual([re[t.COMPARATORTRIM].flags, re[t.FULL].flags], ["g", ""]);
 });
+
+test("The commas between comparators are matched", () => {
+  assert.deepEqual(">= 1.2.0, < 1.2.5,<2".match(re[t.COMMA]), ["0, ", "5,"]);
+  assert.deepEqual(">=1.2.0 , <2".replace(re[t.COMMA], "$1 "), ">=1.2.0 <2");
+  assert.deepEqual(", 1.2.0,,1.3.0 ,".match(re[t.COMMA]), null);
+});
