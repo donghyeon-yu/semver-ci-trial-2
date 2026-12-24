@@ -180,3 +180,7 @@ createToken(
   "PRERELEASEWILDCARDLOOSE",
   `^${WILDCARDOPERATOR}[v=\\s]*(${src[t.MAINVERSIONLOOSE]})-((?:${src[t.PRERELEASEIDENTIFIERLOOSE]}\\.)*)\\*$`
 );
+
+createToken("EXCLUSION", `(?:^|\\s)!=${src[t.XRANGEPLAIN]}(?=\\s|$)`, true);
+
+createToken("EXCLUSIONLOOSE", `(?:^|\\s)!=${src[t.XRANGEPLAINLOOSE]}(?=\\s|$)`, true);
