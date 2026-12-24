@@ -36,7 +36,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
           compver.raw = compver.format();
         case "":
         case ">=":
-          if (!setMin || gt(compver, setMin, versionOptions)) {
+          if (!setMin || gt(compver, setMin, loose)) {
             setMin = compver;
           }
           break;
@@ -47,7 +47,7 @@ export const minVersion = (range: Range | string, loose?: OptionsOrLoose) => {
           throw new Error(`Unexpected operation: ${comparator.operator}`);
       }
     });
-    if (setMin && (!minver || gt(minver, setMin, versionOptions))) {
+    if (setMin && (!minver || gt(minver, setMin, loose))) {
       minver = setMin;
     }
   }

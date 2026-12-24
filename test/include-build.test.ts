@@ -156,3 +156,13 @@ test("A build is left out of a range by itself", () => {
   assert.deepEqual(satisfies("1.4.0+8", "^1.4.0 !=1.4.0+7", options), true);
   assert.deepEqual(satisfies("1.4.0+7", "^1.4.0 !=1.4.0+7", options), false);
 });
+
+test("Build metadata counts without its case when both are asked for", () => {
+  const options = { includeBuild: true, ignoreCase: true };
+  assert.deepEqual(compare("1.4.0+ABC", "1.4.0+abc", options), 0);
+  assert.deepEqual(compare("1.4.0+B", "1.4.0+a", options), 1);
+  assert.deepEqual(new Range("^1.4.0-RC+B", options).range, ">=1.4.0-RC+B <2.0.0-0");
+  assert.deepEqual(satisfies("1.4.0+abc", "1.4.0+ABC", options), true);
+  assert.deepEqual(satisfies("1.4.0+abc", "1.4.0+ABC", { includeBuild: true }), false);
+  assert.deepEqual(minVersion(">=1.4.0+a >=1.4.0+B", options).version, "1.4.0+B");
+});

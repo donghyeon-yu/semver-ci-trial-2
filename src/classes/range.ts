@@ -1,6 +1,7 @@
 import { Comparator } from "semver/classes/comparator";
 import { SemVer } from "semver/classes/semver";
-import { FLAG_INCLUDE_BUILD, FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } from "semver/internal/constants";
+import { compare } from "semver/functions/compare";
+import { FLAG_IGNORE_CASE, FLAG_INCLUDE_BUILD, FLAG_INCLUDE_PRERELEASE, FLAG_LOOSE } from "semver/internal/constants";
 import { LRUCache } from "semver/internal/lrucache";
 import { parseOptions } from "semver/internal/parse-options";
 import type { Options, OptionsOrLoose } from "semver/internal/parse-options";
@@ -14,6 +15,7 @@ export class Range {
   declare loose: boolean;
   declare includePrerelease: boolean;
   declare includeBuild: boolean;
+  declare ignoreCase: boolean;
   declare raw: string;
   declare set: Comparator[][];
   declare formatted: string | undefined;
@@ -25,7 +27,8 @@ export class Range {
       if (
         range.loose === !!parsedOptions.loose &&
         range.includePrerelease === !!parsedOptions.includePrerelease &&
-        range.includeBuild === !!parsedOptions.includeBuild
+        range.includeBuild === !!parsedOptions.includeBuild &&
+        range.ignoreCase === !!parsedOptions.ignoreCase
       ) {
         return range;
       } else {
@@ -44,6 +47,7 @@ export class Range {
     this.loose = !!parsedOptions.loose;
     this.includePrerelease = !!parsedOptions.includePrerelease;
     this.includeBuild = !!parsedOptions.includeBuild;
+    this.ignoreCase = !!parsedOptions.ignoreCase;
 
     this.raw = range.trim().replace(SPACE_CHARACTERS, " ");
 
@@ -126,7 +130,8 @@ export class Range {
     const memoOpts =
       (this.options.includePrerelease ? FLAG_INCLUDE_PRERELEASE : 0) |
       (this.options.loose ? FLAG_LOOSE : 0) |
-      (this.options.includeBuild ? FLAG_INCLUDE_BUILD : 0);
+      (this.options.includeBuild ? FLAG_INCLUDE_BUILD : 0) |
+      (this.options.ignoreCase ? FLAG_IGNORE_CASE : 0);
     const memoKey = memoOpts + ":" + range;
     const cached = cache.get(memoKey);
     if (cached) {
@@ -254,7 +259,7 @@ const tightestBound = (comparators: Comparator[], direction: "<" | ">") =>
     .reduce<Comparator | undefined>((tightest, c) => (!tightest || isTighter(c, tightest) ? c : tightest), undefined);
 
 const isTighter = (a: Comparator, b: Comparator) => {
-  const order = a.semver.compare(b.semver);
+  const order = compare(a.semver, b.semver, a.options);
   if (order === 0) {
     return !a.operator.endsWith("=") && b.operator.endsWith("=");
   }
@@ -262,7 +267,7 @@ const isTighter = (a: Comparator, b: Comparator) => {
 };
 
 const boundsMeet = (lower: Comparator, upper: Comparator) => {
-  const order = lower.semver.compare(upper.semver);
+  const order = compare(lower.semver, upper.semver, lower.options);
   return order < 0 || (order === 0 && lower.operator === ">=" && upper.operator === "<=");
 };
 

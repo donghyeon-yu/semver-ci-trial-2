@@ -106,3 +106,10 @@ test("The functions on ranges follow an exclusion", () => {
   assert.deepEqual([subset(range, "^1.0.0"), subset("^1.0.0", range)], [true, false]);
   assert.deepEqual(intersects("1.2.3", range), false);
 });
+
+test("A version left out in another case is left out when the case is ignored", () => {
+  const options = { ignoreCase: true };
+  assert.deepEqual(new Range(">=1.0.0-beta !=1.0.0-RC", options).range, ">=1.0.0-beta <1.0.0-RC||>1.0.0-RC");
+  assert.deepEqual(new Range(">=1.0.0-beta !=1.0.0-RC", options).test("1.0.0-rc"), false);
+  assert.deepEqual(new Range("1.0.0-RC !=1.0.0-rc", options).range, "<0.0.0-0");
+});
