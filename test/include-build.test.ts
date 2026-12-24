@@ -122,6 +122,13 @@ test("A partial version with a missing part loses its build metadata", () => {
   assert.deepEqual(new Range("1.4.0-v4+7", options).range, "1.4.0-v4+7");
 });
 
+test("A version with a prerelease wildcard loses its build metadata", () => {
+  const options = { includeBuild: true };
+  assert.deepEqual(new Range("2.0.0-beta.*+7", options).range, ">=2.0.0-beta.0 <2.0.0-beta-");
+  assert.deepEqual(new Range("^2.0.0-*+7", options).range, ">=2.0.0-0 <3.0.0-0");
+  assert.deepEqual(satisfies("2.0.0-beta.1+7", "2.0.0-beta.*", options), true);
+});
+
 test("A SemVer that was read without the option is compared by its build metadata", () => {
   const options = { includeBuild: true };
   const versions = [new SemVer("1.4.0+7"), new SemVer("1.4.0+12")];
