@@ -5,7 +5,7 @@ import { FLAG_IGNORE_CASE, FLAG_INCLUDE_BUILD, FLAG_INCLUDE_PRERELEASE, FLAG_LOO
 import { LRUCache } from "semver/internal/lrucache";
 import { parseOptions } from "semver/internal/parse-options";
 import type { Options, OptionsOrLoose } from "semver/internal/parse-options";
-import { caretTrimReplace, safeRe as re, src, t, tildeTrimReplace } from "semver/internal/re";
+import { caretTrimReplace, commaReplace, safeRe as re, src, t, tildeTrimReplace } from "semver/internal/re";
 import { trimComparatorWhitespace } from "semver/internal/trim-comparator-whitespace";
 
 const SPACE_CHARACTERS = /\s+/g;
@@ -106,6 +106,8 @@ export class Range {
   }
 
   parsePart(part: string) {
+    part = part.replace(re[t.COMMA], commaReplace);
+
     part = this.options.includeBuild ? part.replace(BUILDOFPARTIALRE, "$1") : part.replace(BUILDSTRIPRE, "");
 
     const exclusion = this.options.loose ? re[t.EXCLUSIONLOOSE] : re[t.EXCLUSION];
