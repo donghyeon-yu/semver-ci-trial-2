@@ -184,3 +184,7 @@ createToken(
 createToken("EXCLUSION", `(?:^|\\s)!=${src[t.XRANGEPLAIN]}(?=\\s|$)`, true);
 
 createToken("EXCLUSIONLOOSE", `(?:^|\\s)!=${src[t.XRANGEPLAINLOOSE]}(?=\\s|$)`, true);
+
+createToken("COMMA", "([^\\s,])\\s*,\\s*(?=[^\\s,])", true);
+
+export const commaReplace = "$1 ";
